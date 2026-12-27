@@ -9,11 +9,11 @@ COMMUN = {
 
 SCENARIOS = {
     "A - Dakar Plateau (urbain dense)": dict(COMMUN, freq=1800.0, env="urbain_dense",
-        penetration=18.0, surface=15.0, abonnes=150000, debit_abonne=20.0),
+        penetration=18.0, surface=15.0, lat=14.6720, lon=-17.4380, abonnes=150000, debit_abonne=20.0),
     "B - Pikine (urbain)": dict(COMMUN, freq=1800.0, env="urbain",
-        penetration=15.0, surface=30.0, abonnes=200000, debit_abonne=15.0),
+        penetration=15.0, surface=30.0, lat=14.7520, lon=-17.3900, abonnes=200000, debit_abonne=15.0),
     "C - Thiès (suburbain)": dict(COMMUN, freq=1800.0, env="suburbain",
-        penetration=12.0, surface=70.0, abonnes=100000, debit_abonne=15.0),
-    "D - Zone rurale": dict(COMMUN, freq=800.0, env="rural", bande_mhz=10, hb=40.0,
-        penetration=8.0, surface=500.0, abonnes=10000, debit_abonne=10.0),
+        penetration=12.0, surface=70.0, lat=14.7910, lon=-16.9260, abonnes=100000, debit_abonne=15.0),
+    "D - Zone rurale (Kaffrine)": dict(COMMUN, freq=800.0, env="rural", bande_mhz=10, hb=40.0,
+        penetration=8.0, surface=500.0, lat=14.1000, lon=-15.5500, abonnes=10000, debit_abonne=10.0),
 }

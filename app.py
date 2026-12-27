@@ -10,6 +10,7 @@ from models.scenarios import SCENARIOS
 from models.dimensionnement import dimensionner
 from reports.graphiques import fig_affaiblissement, fig_comparaison, fig_evolution, fig_grille
 from reports.generateur_pdf import generer_pdf
+from reports.carte import carte_sites
 
 st.set_page_config(page_title="Dimensionnement LTE", page_icon="📡", layout="wide")
 st.title("📡 Outil de dimensionnement LTE")
@@ -49,6 +50,8 @@ p["env"] = sb.selectbox("Type d'environnement", ENVIRONNEMENTS, index=ENVIRONNEM
 p["surface"] = sb.number_input("Surface de la zone (km²)", value=d["surface"])
 p["hb"] = sb.number_input("Hauteur antenne eNodeB (m)", value=d["hb"])
 p["hm"] = sb.number_input("Hauteur UE (m)", value=d["hm"])
+p["lat"] = sb.number_input("Latitude du centre de la zone", value=d["lat"], format="%.4f", step=0.01)
+p["lon"] = sb.number_input("Longitude du centre de la zone", value=d["lon"], format="%.4f", step=0.01)
 
 sb.header("4. Trafic et capacité")
 p["abonnes"] = sb.number_input("Nombre d'abonnés", value=d["abonnes"], step=1000)
@@ -88,8 +91,8 @@ if erreurs:
 r = dimensionner(p)
 
 # ------------------------- RÉSULTATS -------------------------
-t1, t2, t3, t4, t5 = st.tabs(["📶 Bilan de liaison", "🗺️ Couverture", "👥 Capacité",
-                              "✅ Résultat final", "📄 Rapport"])
+t1, t2, t3, t4, t6, t5 = st.tabs(["📶 Bilan de liaison", "📐 Couverture", "👥 Capacité",
+                                  "✅ Résultat final", "🗺️ Carte", "📄 Rapport"])
 
 with t1:
     st.subheader("Bilan de liaison")
@@ -133,6 +136,22 @@ with t4:
     g1, g2 = st.columns(2)
     g1.pyplot(fig_comparaison(r))
     g2.pyplot(fig_grille(r))
+
+with t6:
+    st.subheader("Carte du déploiement")
+    st.write(f"Zone d'étude de **{p['surface']} km²** (carré orange) et **{r['n_sites']} sites** "
+             f"(points rouges) disposés en maillage hexagonal. Les cercles bleus représentent "
+             f"la portée de chaque cellule (R = {r['rayon']:.2f} km).")
+    deck, sites = carte_sites(r, p)
+    st.pydeck_chart(deck, height=520)
+    st.caption("Position indicative des sites : elle ne remplace pas une planification radio "
+               "sur le terrain. Une connexion Internet est nécessaire pour le fond de carte.")
+    with st.expander("Coordonnées des sites"):
+        tab = pd.DataFrame(sites)[["nom", "lat", "lon"]].round(5)
+        tab.columns = ["Site", "Latitude", "Longitude"]
+        st.dataframe(tab, hide_index=True, width="stretch")
+        st.download_button("📥 Télécharger les coordonnées (CSV)", tab.to_csv(index=False).encode("utf-8"),
+                           file_name="sites_lte.csv", mime="text/csv")
 
 with t5:
     st.subheader("Export du rapport")
