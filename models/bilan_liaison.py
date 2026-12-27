@@ -18,7 +18,13 @@ def sensibilite(nb_prb, nf_db, sinr_db):
     return BRUIT_THERMIQUE + 10 * math.log10(bande_hz) + nf_db + sinr_db
 
 
-def mapl(pire_dbm, sens_dbm, g_rx_dbi, pertes_rx_db, marges_db):
+def mapl(pire_dbm, sens_dbm, g_rx_dbi, pertes_rx_db, marges_db, g_div_db=0.0):
     """Affaiblissement maximal autorisé (dB).
-    marges_db = shadowing + interférence + pénétration + pertes corporelles."""
-    return pire_dbm - sens_dbm + g_rx_dbi - pertes_rx_db - marges_db
+    marges_db = shadowing + interférence + pénétration + pertes corporelles.
+    g_div_db = gain de diversité en réception (eNodeB, voie montante)."""
+    return pire_dbm - sens_dbm + g_rx_dbi + g_div_db - pertes_rx_db - marges_db
+
+
+def rayon_loi_puissance(mapl_db, a, b):
+    """Rayon (km) pour une loi d'atténuation L = a + b·log10(R) (TD, partie 1)."""
+    return 10 ** ((mapl_db - a) / b)

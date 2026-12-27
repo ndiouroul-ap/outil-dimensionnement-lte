@@ -68,3 +68,19 @@ def fig_grille(r, nb_max=60):
     ax.set_title(f"Déploiement schématique : {titre}")
     fig.tight_layout()
     return fig
+
+
+def fig_couts(c):
+    """Répartition du CAPEX (barres horizontales) et coût total sur la durée d'étude."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"width_ratios": [1.6, 1]})
+    postes = list(c["capex"].keys()); vals = list(c["capex"].values())
+    barres = ax1.barh(postes, vals, color="#378ADD")
+    ax1.bar_label(barres, labels=[f"{v:,.0f}".replace(",", " ") for v in vals], padding=3, fontsize=8)
+    ax1.invert_yaxis(); ax1.set_xlabel("Millions de FCFA"); ax1.set_title("Répartition du CAPEX")
+    ax1.set_xlim(0, max(vals) * 1.25); ax1.grid(axis="x", alpha=0.3)
+    ax2.bar(["CAPEX", f"OPEX\n({c['duree']} ans)"], [c["capex_total"], c["opex_annuel"] * c["duree"]],
+            color=["#185FA5", "#D85A30"])
+    ax2.set_title(f"Coût total sur {c['duree']} ans : {c['cout_total']:,.0f} M FCFA".replace(",", " "), fontsize=10)
+    ax2.set_ylabel("Millions de FCFA"); ax2.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    return fig
